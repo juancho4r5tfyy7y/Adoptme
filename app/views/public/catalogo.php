@@ -7,9 +7,7 @@
   <link href="<?= asset('vendor/bootstrap-5.3.9-dist/css/bootstrap.min.css') ?>" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="<?= asset('css/adoptme.css') ?>" rel="stylesheet">
-  <link href="<?= asset('css/components.css') ?>" rel="stylesheet">
-  <link href="<?= asset('css/pages.css') ?>" rel="stylesheet">
+  <link href="<?= asset('css/estilos.css') ?>" rel="stylesheet">
 </head>
 <body>
   // Catálogo con filtros (JS en el navegador). Si hay sesión se muestra dentro del panel.
@@ -41,7 +39,7 @@
         <div class="p-3">
           <div class="d-flex justify-content-between align-items-start gap-2">
             <div><a class="stretched-link h5 mb-0 text-dark display-font" href="<?= url('mascota', ['id' => $m['id']]) ?>"><?= e($m['nombre']) ?></a>
-              <div class="small text-secondary"><?= e($m['raza']) ?> · <?= e($m['edad']) ?></div></div><?= badge($m['estado']) ?></div>
+              <div class="small text-secondary"><?= e($m['raza']) ?> · <?= e($m['edad']) ?></div></div><span class="badge badge-estado">Vista previa</span></div>
           <div class="d-flex gap-1 mt-3 flex-wrap">
             <span class="badge rounded-pill bg-body-secondary text-dark-emphasis fw-bold px-2 py-1 pet-tag"><?= e($m['especie']) ?></span>
             <span class="badge rounded-pill bg-body-secondary text-dark-emphasis fw-bold px-2 py-1 pet-tag"><?= e($m['tamano']) ?></span>
@@ -51,7 +49,7 @@
       </article>
     </div>
   <?php endforeach; ?></div>
-  <div id="f-vacio" class="text-center py-5 d-none"><i class="bi bi-search fs-1 text-secondary"></i><h3 class="h5 mt-2">No encontramos mascotas con esos filtros</h3><p class="text-secondary">Prueba quitando algún filtro.</p></div>
+  <div id="f-vacio" class="text-center py-5 d-none"><i class="bi bi-search fs-1 text-secondary"></i><h3 class="h5 mt-2">No encontramos ejemplos con esos filtros</h3><p class="text-secondary">Prueba quitando algún filtro.</p></div>
 </div>
 
 </body>

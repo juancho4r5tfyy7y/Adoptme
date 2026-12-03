@@ -71,73 +71,29 @@
 
             confirmationModal.hide();
 
-            if (button.dataset.remove) {
-                button.closest(button.dataset.remove)?.remove();
-            }
-
-            if (button.dataset.badge) {
-                const row = button.closest('tr');
-                const statusBadge = row?.querySelector('.badge-estado');
-
-                if (statusBadge) {
-                    statusBadge.className =
-                        'badge badge-estado badge-' + button.dataset.badge;
-                    statusBadge.textContent = button.dataset.badge;
+            if (button.dataset.confirmForm) {
+                const targetForm = document.getElementById(button.dataset.confirmForm);
+                if (targetForm) {
+                    targetForm.submit();
+                    return;
                 }
-
-                row?.querySelectorAll('.acciones-pend').forEach((action) => action.remove());
             }
 
-            if (button.dataset.toast) {
-                toast(button.dataset.toast);
-            }
-
-            if (button.dataset.href) {
-                window.setTimeout(() => {
-                    window.location.href = button.dataset.href;
-                }, 600);
-            }
+            toast('Función no disponible en esta versión');
         });
     }
 
-    /* Formularios demostrativos: validación nativa de Bootstrap y mensaje. */
-    document.querySelectorAll('form[data-demo]').forEach((form) => {
-        form.addEventListener('submit', function (event) {
+    /* Formularios y acciones sin lógica de negocio. */
+    const unavailable = () => toast('Función no disponible en esta versión');
+    document.addEventListener('submit', (event) => {
+        if (event.target.matches('[data-inactivo]')) {
             event.preventDefault();
-
-            const passwordFields = form.querySelectorAll('[data-match]');
-
-            if (passwordFields.length === 2) {
-                passwordFields[1].setCustomValidity(
-                    passwordFields[0].value === passwordFields[1].value ? '' : 'No coinciden'
-                );
-            }
-
-            form.classList.add('was-validated');
-
-            if (!form.checkValidity()) {
-                toast('Revisa los campos marcados');
-                return;
-            }
-
-            toast(form.dataset.toast || 'Cambios guardados');
-
-            if (form.dataset.redirect) {
-                window.setTimeout(() => {
-                    window.location.href = form.dataset.redirect;
-                }, 800);
-            }
-        });
-    });
-
-    /* Botones informativos. */
-    document.addEventListener('click', function (event) {
-        const target = event.target instanceof Element ? event.target : null;
-        const button = target ? target.closest('[data-msg]') : null;
-
-        if (button) {
-            toast(button.dataset.msg);
+            unavailable();
         }
+    });
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-inactivo], [data-msg], [data-csv], #leer-todas');
+        if (button) { event.preventDefault(); unavailable(); }
     });
 
     /* Mostrar u ocultar contraseñas. */
@@ -154,103 +110,14 @@
         });
     });
 
-    /* Favoritos locales: se guardan en el navegador mientras no exista backend. */
-    const FAVORITES_KEY = 'adoptme_fav';
-    const DEFAULT_FAVORITES = [2, 5];
-
-    function readFavorites() {
-        try {
-            const saved = localStorage.getItem(FAVORITES_KEY);
-
-            if (saved === null) {
-                return [...DEFAULT_FAVORITES];
-            }
-
-            const favorites = JSON.parse(saved);
-            return Array.isArray(favorites)
-                ? favorites.map(Number).filter(Number.isFinite)
-                : [...DEFAULT_FAVORITES];
-        } catch (error) {
-            return [...DEFAULT_FAVORITES];
-        }
-    }
-
-    function saveFavorites(favorites) {
-        try {
-            localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
-            return true;
-        } catch (error) {
-            toast('No fue posible guardar los favoritos en este navegador');
-            return false;
-        }
-    }
-
-    function paintFavorites() {
-        const favorites = readFavorites();
-
-        document.querySelectorAll('.pet-fav').forEach((button) => {
-            const isFavorite = favorites.includes(Number(button.dataset.id));
-            const icon = button.querySelector('i');
-
-            button.classList.toggle('active', isFavorite);
-
-            if (icon) {
-                icon.className = 'bi bi-heart' + (isFavorite ? '-fill' : '');
-            }
-        });
-
-        const favoriteItems = document.querySelectorAll('[data-fav-item]');
-        let visibleFavorites = 0;
-
-        favoriteItems.forEach((item) => {
-            const isFavorite = favorites.includes(Number(item.dataset.favItem));
-            item.classList.toggle('d-none', !isFavorite);
-
-            if (isFavorite) {
-                visibleFavorites += 1;
-            }
-        });
-
-        const emptyMessage = document.getElementById('fav-vacio');
-
-        if (emptyMessage) {
-            emptyMessage.classList.toggle('d-none', visibleFavorites > 0);
-        }
-    }
-
-    document.addEventListener('click', function (event) {
-        const target = event.target instanceof Element ? event.target : null;
-        const button = target ? target.closest('.pet-fav') : null;
-
-        if (!button) {
-            return;
-        }
-
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest('.pet-fav');
+        if (!button) return;
         event.preventDefault();
         event.stopPropagation();
-
-        if (button.dataset.login) {
-            window.location.href = button.dataset.login;
-            return;
-        }
-
-        const id = Number(button.dataset.id);
-        const favorites = readFavorites();
-        const updatedFavorites = favorites.includes(id)
-            ? favorites.filter((favoriteId) => favoriteId !== id)
-            : [...favorites, id];
-
-        if (!saveFavorites(updatedFavorites)) {
-            return;
-        }
-
-        toast(updatedFavorites.includes(id)
-            ? 'Agregado a favoritos'
-            : 'Eliminado de favoritos');
-        paintFavorites();
+        if (button.dataset.login) window.location.href = button.dataset.login;
+        else unavailable();
     });
-
-    paintFavorites();
 
     /* Filtros del catálogo. data-filtro-estado evita interferir con data-estado de cada mascota. */
     const catalogGrid = document.getElementById('catalogo-grid');
@@ -295,7 +162,7 @@
             });
 
             if (countLabel) {
-                countLabel.textContent = visibleCount + ' mascotas encontradas';
+                countLabel.textContent = visibleCount + ' ejemplos visuales (sin datos reales)';
             }
 
             if (emptyMessage) {
@@ -325,53 +192,82 @@
         applyCatalogFilters();
     }
 
-    /* Los cambios de estado en tablas son únicamente visuales en esta versión demo. */
     document.querySelectorAll('[data-cambia-estado]').forEach((select) => {
-        select.addEventListener('change', () => {
-            toast('Estado actualizado a "' + select.value + '"');
-        });
+        select.disabled = true;
     });
 
-    /* Marcar notificaciones como leídas en la vista actual. */
-    document.getElementById('leer-todas')?.addEventListener('click', function () {
-        document.querySelectorAll('.notif.unread').forEach((notification) => {
-            notification.classList.remove('unread');
-        });
-
-        toast('Notificaciones marcadas como leídas');
-    });
-
-    /* Exportación de tablas a CSV. */
-    document.querySelectorAll('[data-csv]').forEach((button) => {
-        button.addEventListener('click', function () {
-            const table = document.querySelector(button.dataset.csv);
-
-            if (!table) {
-                toast('No se encontró la tabla para exportar');
+    /* Gestión de usuarios (Admin): carga del modal de edición y validación de formularios. */
+    const editUserModal = document.getElementById('modal-usuario-editar');
+    if (editUserModal) {
+        document.addEventListener('click', (event) => {
+            const target = event.target instanceof Element ? event.target : null;
+            const trigger = target ? target.closest('[data-usuario-editar]') : null;
+            if (!trigger) {
                 return;
             }
 
-            const rows = [...table.querySelectorAll('tr')].map((row) => {
-                return [...row.cells].map((cell) => {
-                    const value = cell.innerText.trim().replace(/"/g, '""');
-                    return '"' + value + '"';
-                }).join(',');
-            });
+            const d = trigger.dataset;
+            document.getElementById('editar-id').value = d.id || '';
+            document.getElementById('editar-nombres').value = d.nombres || '';
+            document.getElementById('editar-apellidos').value = d.apellidos || '';
+            document.getElementById('editar-documento').value = d.documento || '';
+            document.getElementById('editar-correo').value = d.correo || '';
+            document.getElementById('editar-telefono').value = d.telefono || '';
+            document.getElementById('editar-direccion').value = d.direccion || '';
+            document.getElementById('editar-estado').value = d.estado || 'activo';
+            document.getElementById('editar-rol').value = d.rol || 'usuario';
+            document.getElementById('editar-password').value = '';
+            document.getElementById('editar-confirm-password').value = '';
 
-            // El BOM facilita que Excel reconozca correctamente los caracteres UTF-8.
-            const csv = '\uFEFF' + rows.join('\r\n');
-            const file = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const objectUrl = URL.createObjectURL(file);
-            const link = document.createElement('a');
+            const avisoPropio = document.getElementById('editar-aviso-propio');
+            if (avisoPropio) {
+                avisoPropio.classList.toggle('d-none', d.esPropio !== '1');
+            }
 
-            link.href = objectUrl;
-            link.download = button.dataset.file || 'reporte.csv';
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
+            const errorBox = editUserModal.querySelector('[data-form-error]');
+            if (errorBox) {
+                errorBox.classList.add('d-none');
+                errorBox.textContent = '';
+            }
+        });
+    }
 
-            window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-            toast('Archivo CSV exportado');
+    document.querySelectorAll('[data-usuario-form]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            const errorBox = form.querySelector('[data-form-error]');
+            const showError = (msg) => {
+                event.preventDefault();
+                if (errorBox) {
+                    errorBox.textContent = msg;
+                    errorBox.classList.remove('d-none');
+                }
+            };
+
+            if (errorBox) {
+                errorBox.classList.add('d-none');
+                errorBox.textContent = '';
+            }
+
+            const documento = (form.querySelector('[name="documento"]')?.value || '').trim();
+            if (!/^\d{6,12}$/.test(documento)) {
+                showError('El número de documento debe contener entre 6 y 12 dígitos numéricos.');
+                return;
+            }
+
+            const password = form.querySelector('[name="password"]')?.value || '';
+            const confirmPassword = form.querySelector('[name="confirm_password"]')?.value || '';
+            const passwordRequerida = form.dataset.passwordRequerida === '1';
+
+            if (passwordRequerida || password !== '' || confirmPassword !== '') {
+                if (password.length < 8 || password.length > 72) {
+                    showError('La contraseña debe tener entre 8 y 72 caracteres.');
+                    return;
+                }
+                if (password !== confirmPassword) {
+                    showError('Las contraseñas no coinciden.');
+                    return;
+                }
+            }
         });
     });
 })();

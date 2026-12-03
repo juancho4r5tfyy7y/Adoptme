@@ -7,16 +7,14 @@
   <link href="<?= asset('vendor/bootstrap-5.3.9-dist/css/bootstrap.min.css') ?>" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="<?= asset('css/adoptme.css') ?>" rel="stylesheet">
-  <link href="<?= asset('css/components.css') ?>" rel="stylesheet">
-  <link href="<?= asset('css/pages.css') ?>" rel="stylesheet">
+  <link href="<?= asset('css/estilos.css') ?>" rel="stylesheet">
 </head>
 <body>
 <?php /** Solicitudes recibidas y decisiones del administrador del refugio. */ ?>
 <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
   <div>
     <h1 class="h2 mb-1">Solicitudes recibidas</h1>
-    <p class="text-secondary mb-0">Revisa y responde las solicitudes para tus mascotas</p>
+    <p class="text-secondary mb-0">Revisa y responde las solicitudes para tus mascotas · Vista previa sin datos de negocio</p>
   </div>
 </div>
 <?php if (!empty($_SESSION['error'])): ?>
@@ -27,8 +25,8 @@
   <div class="alert alert-success small mb-3"><?= e($_SESSION['success']) ?></div>
   <?php unset($_SESSION['success']); ?>
 <?php endif; ?>
-<?php if (!$puedeResolver): ?>
-  <div class="alert alert-info small">La decisión de estas solicitudes corresponde al administrador de este refugio.</div>
+<?php if (!$mostrarControlesVista): ?>
+  <div class="alert alert-info small">Los controles de decisión son únicamente una vista previa.</div>
 <?php endif; ?>
 <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
   <div class="table-responsive">
@@ -36,7 +34,7 @@
       <thead><tr><th>Solicitante</th><th>Mascota</th><th>Fecha</th><th>Estado</th><th>Detalle</th></tr></thead>
       <tbody>
       <?php if (!$solicitudes): ?>
-        <tr><td colspan="5" class="text-center text-secondary py-4">Aún no hay solicitudes para tus mascotas.</td></tr>
+        <tr><td colspan="5" class="text-center text-secondary py-4">Consulta de solicitudes no habilitada.</td></tr>
       <?php endif; ?>
       <?php foreach ($solicitudes as $s): ?>
         <tr>
@@ -67,23 +65,23 @@
           <?php endif; ?>
           <div class="d-flex justify-content-end gap-2">
             <button class="btn btn-outline-dark" type="button" data-bs-dismiss="modal">Cerrar</button>
-            <?php if ($puedeResolver && $s['estado'] === 'pendiente'): ?>
+            <?php if ($mostrarControlesVista && $s['estado'] === 'pendiente'): ?>
               <button class="btn btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#rechazo-<?= (int) $s['id'] ?>">Rechazar</button>
-              <form method="post" action="<?= url('refugio/solicitud-post') ?>" onsubmit="return confirm('¿Confirmas que deseas aprobar esta solicitud? Las demás solicitudes pendientes de esta mascota serán rechazadas.');">
-                <input type="hidden" name="id_solicitud" value="<?= (int) $s['id'] ?>">
-                <input type="hidden" name="decision" value="aprobar">
-                <button class="btn btn-success" type="submit">Aprobar adopción</button>
+              <form data-inactivo method="post" action="#">
+                <input data-field="id_solicitud" type="hidden" value="<?= (int) $s['id'] ?>">
+                <input type="hidden" value="aprobar" data-field="decision">
+                <button class="btn btn-success" type="button" data-inactivo>Aprobar adopción</button>
               </form>
             <?php endif; ?>
           </div>
-          <?php if ($puedeResolver && $s['estado'] === 'pendiente'): ?>
+          <?php if ($mostrarControlesVista && $s['estado'] === 'pendiente'): ?>
             <div class="collapse mt-3" id="rechazo-<?= (int) $s['id'] ?>">
-              <form method="post" action="<?= url('refugio/solicitud-post') ?>">
-                <input type="hidden" name="id_solicitud" value="<?= (int) $s['id'] ?>">
-                <input type="hidden" name="decision" value="rechazar">
+              <form data-inactivo method="post" action="#">
+                <input data-field="id_solicitud" type="hidden" value="<?= (int) $s['id'] ?>">
+                <input type="hidden" value="rechazar" data-field="decision">
                 <label class="form-label fw-bold small" for="motivo-rechazo-<?= (int) $s['id'] ?>">Motivo del rechazo</label>
-                <textarea class="form-control mb-2" id="motivo-rechazo-<?= (int) $s['id'] ?>" name="observaciones" rows="3" maxlength="2000" required></textarea>
-                <button class="btn btn-danger" type="submit">Confirmar rechazo</button>
+                <textarea class="form-control mb-2" id="motivo-rechazo-<?= (int) $s['id'] ?>" rows="3" maxlength="2000" required></textarea>
+                <button class="btn btn-danger" type="button" data-inactivo>Confirmar rechazo</button>
               </form>
             </div>
           <?php endif; ?>

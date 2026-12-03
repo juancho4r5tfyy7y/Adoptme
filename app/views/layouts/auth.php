@@ -4,9 +4,7 @@
 <link href="<?= asset('vendor/bootstrap-5.3.9-dist/css/bootstrap.min.css') ?>" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="<?= asset('css/adoptme.css') ?>" rel="stylesheet">
-<link href="<?= asset('css/components.css') ?>" rel="stylesheet">
-<link href="<?= asset('css/pages.css') ?>" rel="stylesheet">
+<link href="<?= asset('css/estilos.css') ?>" rel="stylesheet">
 </head>
 <body><div class="auth-shell min-vh-100 d-flex align-items-center justify-content-center p-3"><div class="card border-0 shadow-lg rounded-4 p-4 p-sm-5 w-100 auth-card">
   <a class="small fw-bold text-secondary" href="<?= url('home') ?>">&larr; Volver al inicio</a>

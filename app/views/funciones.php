@@ -130,3 +130,53 @@ function menu_por_rol(string $rol): array
 
     return $menus[$rol] ?? [];
 }
+
+/** Tarjetas de presentación: ejemplos visuales, no registros de la base de datos. */
+function mascotas_vista(): array
+{
+    $items = [];
+    foreach (['3.jpg', '4.jpg', '5.jpg'] as $i => $foto) {
+        $items[] = [
+            'id' => $i + 1, 'nombre' => 'Ejemplo visual ' . ($i + 1),
+            'foto' => $foto, 'fotos' => [$foto], 'raza' => 'Sin datos',
+            'especie' => 'Perro', 'edad' => 'Sin datos', 'edad_meses' => 0,
+            'tamano' => 'Sin datos', 'sexo' => 'Sin datos', 'salud' => 'Sin datos',
+            'estado' => 'disponible', 'pub' => $i === 0 ? 'borrador' : 'publicado',
+            'refugio_id' => 0, 'desc' => 'Vista previa: no corresponde a una mascota disponible para adopción.',
+            'vacunado' => false, 'esterilizado' => false, 'ninos' => false,
+            'perros' => false, 'gatos' => false,
+        ];
+    }
+    return $items;
+}
+
+/** Selecciona exclusivamente un ejemplo visual. */
+function mascota_vista(): array
+{
+    $id = filter_var($_GET['id'] ?? 1, FILTER_VALIDATE_INT);
+    return mascotas_vista()[$id - 1] ?? mascotas_vista()[0];
+}
+
+/** Token antifalsificación ligado a la sesión. */
+function csrf_token(): string
+{
+    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    return $_SESSION['csrf'];
+}
+
+/** Filas de muestra sin identidad personal ni vínculo con registros reales. */
+function solicitudes_vista(): array
+{
+    $base = [
+        'mascota_id' => 1, 'mascota_nombre' => 'Ejemplo visual 1',
+        'solicitante' => 'Adoptante de ejemplo', 'refugio_nombre' => 'Refugio de ejemplo',
+        'solicitante_correo' => '—', 'solicitante_telefono' => '—',
+        'fecha' => '—', 'vivienda' => '—', 'motivo' => 'Ejemplo de interfaz; no es una solicitud real.',
+        'motivo_rechazo' => 'Ejemplo visual', 'tiene_patio' => false,
+    ];
+    return [
+        $base + ['id' => 1, 'estado' => 'pendiente'],
+        $base + ['id' => 2, 'estado' => 'aprobada'],
+        $base + ['id' => 3, 'estado' => 'rechazada'],
+    ];
+}

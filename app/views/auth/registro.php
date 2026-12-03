@@ -15,6 +15,7 @@
 <?php foreach (['t-adop' => 'usuarios', 't-ref' => 'refugio'] as $id => $rol): ?>
   <div class="tab-pane fade <?= $rol === 'usuarios' ? 'show active' : '' ?>" id="<?= $id ?>">
     <form method="post" action="<?= url('registro-post') ?>">
+      <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
       <input type="hidden" name="tipo" value="<?= e($rol) ?>">
       <div class="row g-3">
         <div class="col-12">

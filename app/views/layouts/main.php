@@ -4,15 +4,13 @@
 <link href="<?= asset('vendor/bootstrap-5.3.9-dist/css/bootstrap.min.css') ?>" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="<?= asset('css/adoptme.css') ?>" rel="stylesheet">
-<link href="<?= asset('css/components.css') ?>" rel="stylesheet">
-<link href="<?= asset('css/pages.css') ?>" rel="stylesheet">
+<link href="<?= asset('css/estilos.css') ?>" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100">
 <?php
 $rutaActual = is_string($_GET['r'] ?? null) ? $_GET['r'] : 'home';
 $roles = ['usuario', 'refugio', 'admin'];
-$rolUsuarios = is_array($user) && in_array($user['rol'] ?? null, $roles, true)
+$rolUsuarios = is_array($user) && in_array($user['rol'] ?? null, $roles, true) 
     ? $user['rol']
     : 'usuario';
 $nombreUsuario = is_array($user) && is_string($user['nombre'] ?? null)
@@ -51,7 +49,7 @@ $perfil = ['usuario' => 'perfil', 'refugio' => 'refugio/perfil', 'admin' => 'adm
           <ul class="dropdown-menu dropdown-menu-end">
             <li><a class="dropdown-item" href="<?= url($perfil) ?>"><i class="bi bi-person me-2"></i>Mi perfil</a></li>
             <li><a class="dropdown-item" href="<?= url('notificaciones') ?>"><i class="bi bi-bell me-2"></i>Notificaciones</a></li>
-            <li><a class="dropdown-item text-danger" href="<?= url('logout') ?>"><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</a></li>
+            <li><form method="post" action="<?= url('logout') ?>"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</button></form></li>
           </ul>
         </div>
       </div>
